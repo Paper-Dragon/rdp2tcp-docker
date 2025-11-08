@@ -1,32 +1,48 @@
-FROM ubuntu:20.04
+FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Shanghai
+
 RUN set -ex && \
-    apt-get update && \
-    apt-get install -y xvfb \
+    apt update && \
+    apt install -y xvfb \
                        freerdp2-x11 \
                        xdotool \
-                       python-is-python2 \
                        wget \
+                       unzip \
                        ca-certificates \
+                       python3 \
+                       python-is-python3 \
                        openssl \
                        ppp \
-                       iptables \ 
-                       xclip
+                       iptables \
+                       xclip \
+                       tigervnc-standalone-server \
+                       novnc \
+                       xfce4 \
+                       xfce4-terminal \
+                       thunar \
+                       mousepad \
+                       lightdm \
+                       xterm
 
-ARG RDP2TCP_VERSION=2020.08.26-0
-ARG RDP2TCP_VERSION_SHA256SUM=95048fc3118453a71ac800b927d5e317fd4a7e528766856be3a2824b7ea73ebd
+              
 RUN set -ex && \
-    wget https://github.com/gerardo-junior/rdp2tcp/releases/download/${RDP2TCP_VERSION}/rdp2tcp.${RDP2TCP_VERSION}.tgz && \
-    if [ -n "$RDP2TCP_VERSION_SHA256SUM" ]; then \
-		echo "${RDP2TCP_VERSION_SHA256SUM}  rdp2tcp.${RDP2TCP_VERSION}.tgz" | sha256sum -c - \
-	; fi && \
-    tar xzf rdp2tcp.${RDP2TCP_VERSION}.tgz && \
+    wget https://github.com/Paper-Dragon/rdp2tcp/releases/download/v0.0.1/rdp2tcp.zip && \
+    unzip rdp2tcp.zip -d rdp2tcp && \
     mv rdp2tcp /opt && \
-    rm rdp2tcp.*.tgz
+    rm rdp2tcp.zip && \
+    chmod +x /opt/rdp2tcp/rdp2tcp-client-linux/rdp2tcp
 
-ENV DISPLAY=:99
+RUN set -ex && \
+    wget https://github.com/Paper-Dragon/provider/archive/refs/tags/v0.0.1.zip && \
+    unzip v0.0.1.zip && \
+    mv provider-0.0.1 /opt && \
+    rm v0.0.1.zip
 
 COPY ./tools /opt/tools
+COPY wiki.md /root/Desktop/
+
 RUN chmod -Rf +x /opt/tools
+EXPOSE 6080
 ENTRYPOINT ["/opt/tools/entrypoint.sh"]
